@@ -5,14 +5,13 @@ st.set_page_config(page_title="App Support Tickets", layout="wide")
 
 def load_data():
     date_columns = ["last_login", "created", "first_response", "resolved"]
-    df = pd.read_csv("app_support_tickets_cleaned.csv", parse_dates=date_columns)
+    df = pd.read_csv("data/app_support_tickets_cleaned.csv", parse_dates=date_columns)
     # days taken to resolve each ticket
     df["resolution_days"] = (df["resolved"] - df["created"]).dt.days
     return df
 
 
 def bar_chart(values, title, label):
-    """Horizontal bar chart in the same order as the data."""
     st.subheader(title)
     st.bar_chart(values.round(2).rename(label), horizontal=True, sort=False)
 
@@ -31,7 +30,6 @@ if app != "All":
 
 
 st.title("App Support Tickets Dashboard")
-st.caption("Simulated data for a beginner portfolio project.")
 
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Tickets", f"{len(df):,}")
