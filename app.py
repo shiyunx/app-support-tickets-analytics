@@ -3,7 +3,6 @@ import streamlit as st
 
 st.set_page_config(page_title="App Support Tickets", layout="wide")
 
-
 def load_data():
     date_columns = ["last_login", "created", "first_response", "resolved"]
     df = pd.read_csv("app_support_tickets_cleaned.csv", parse_dates=date_columns)
