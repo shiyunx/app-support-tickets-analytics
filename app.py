@@ -12,7 +12,6 @@ df = pd.read_csv("data/app_support_tickets_cleaned.csv", parse_dates=date_column
 df["response_days"] = (df["first_response"] - df["created"]).dt.days
 df["resolution_days"] = (df["resolved"] - df["created"]).dt.days
 
-
 def reset_filters():
     st.session_state["platform"] = "All"
     st.session_state["app"] = "All"
@@ -29,7 +28,7 @@ if app != "All":
 st.title("App Support Tickets Dashboard")
 col1, col2 = st.columns(2)
 col1.metric("Tickets", f"{len(df):,}")
-col2.metric("Avg rating (1-5)", f"{df['rating'].mean():.1f}")
+col2.metric("Avg rating (1-5)", f"{df['rating'].mean():.2f}")
 
 chart_size = (13, 6)
 
