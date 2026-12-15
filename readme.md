@@ -9,7 +9,7 @@ The dataset consists of 20,000 support tickets from desktop and mobile apps, inv
 
 3. Data Visualisation: Create an interactive streamlit dashboard to highlight insights and improvement areas.
 
-**Tools**: 
+**Tools**
 
 - Python, Pandas, NumPy, Matplotlib, Streamlit
 
