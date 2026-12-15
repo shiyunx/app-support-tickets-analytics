@@ -27,17 +27,15 @@ if app != "All":
     df = df[df["app_name"] == app]
 
 st.title("App Support Tickets Dashboard")
-col1, col2, col3 = st.columns(3)
+col1, col2 = st.columns(2)
 col1.metric("Tickets", f"{len(df):,}")
-col3.metric("Avg rating (1-5)", f"{df['rating'].mean():.1f}")
+col2.metric("Avg rating (1-5)", f"{df['rating'].mean():.1f}")
 
 chart_size = (13, 6)
-
 
 def show(fig):
     st.pyplot(fig)
     plt.close(fig)
-
 
 # Chart 1: tickets by issue type
 def issue_chart():
@@ -49,7 +47,6 @@ def issue_chart():
     ax.set_xlabel("Tickets")
     ax.set_ylabel("Issue type")
     show(fig)
-
 
 # Chart 2: issues by platform (%)
 def platform_chart():
@@ -65,7 +62,6 @@ def platform_chart():
     ax.set_ylabel("Issue type")
     show(fig)
 
-
 # Chart 3: average days to resolve by priority
 def days_chart():
     priority_order = ["Critical", "High", "Medium", "Low"]
@@ -79,7 +75,6 @@ def days_chart():
     ax.set_ylabel("Average resolution days")
     show(fig)
 
-
 # Chart 4: correlation
 def correlation_chart():
     number_columns = ["failed_logins", "response_days", "resolution_days", "rating"]
@@ -92,7 +87,6 @@ def correlation_chart():
 
 # Dashboard layout
 left, right = st.columns(2)
-
 with left:
     issue_chart()
     days_chart()
