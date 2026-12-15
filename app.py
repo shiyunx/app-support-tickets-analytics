@@ -77,7 +77,7 @@ axes[0, 1].invert_yaxis()
 # Average days to resolve by priority
 days = df.groupby("priority")["resolution_days"].mean()
 days = days.reindex(["Critical", "High", "Medium", "Low"])
-axes[1, 0].bar(days.index, days.values, color=[LIGHT_BLUE, LIGHT_GREY])
+axes[1, 0].bar(days.index, days.values, color=[light_blue, light_grey])
 axes[1, 0].bar_label(axes[1, 0].containers[0], fmt="%.2f", padding=3)
 axes[1, 0].set_title("Average days to resolve by priority")
 axes[1, 0].set_xlabel("Priority")
