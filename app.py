@@ -12,6 +12,15 @@ df = pd.read_csv("data/app_support_tickets_cleaned.csv", parse_dates=date_column
 df["response_days"] = (df["first_response"] - df["created"]).dt.days
 df["resolution_days"] = (df["resolved"] - df["created"]).dt.days
 
+# Reset
+def reset_filters():
+    st.session_state["platform"] = "All"
+    st.session_state["app"] = "All"
+
+platform = st.sidebar.selectbox("Platform", ["All", "Desktop", "Mobile"], key="platform")
+app = st.sidebar.selectbox("App", ["All"] + sorted(df["app_name"].unique()), key="app")
+st.sidebar.button("Reset filters", on_click=reset_filters)
+
 platform = st.sidebar.selectbox("Platform", ["All", "Desktop", "Mobile"])
 app = st.sidebar.selectbox("App", ["All"] + sorted(df["app_name"].unique()))
 
@@ -34,18 +43,13 @@ def show(fig):
 # Chart 1: tickets by issue type
 def issue_chart():
 
-    ax = df["issue_type"].value_counts().sort_values().plot.barh(figsize=(10, 5),color="#A7C7E7")
-
-    # Add number labels to each bar
+    ax = df["issue_type"].value_counts().sort_values().plot.barh(figsize=(6, 5),color="#A7C7E7")
     ax.bar_label(ax.containers[0], padding=3)
 
     plt.title("Tickets by issue type")
     plt.xlabel("Tickets")
     plt.ylabel("Issue type")
-
-    # Display chart in streamlit
     st.pyplot(ax.figure)
-
     plt.close(ax.figure)
 
 # Chart 2: issues by platform (%)
@@ -53,7 +57,7 @@ def platform_chart():
 
     platform_issue = pd.crosstab(df["issue_type"],df["platform"],normalize="columns") * 100
 
-    ax = platform_issue.plot.barh(figsize=(11, 5),color=["#A7C7E7", "#BDBDBD"])
+    ax = platform_issue.plot.barh(figsize=(6, 5),color=["#A7C7E7", "#BDBDBD"])
 
     for container in ax.containers:
         ax.bar_label(container, fmt="%.1f%%", padding=3)
@@ -61,9 +65,7 @@ def platform_chart():
     plt.title("Issues by platform (%)")
     plt.xlabel("Platform tickets (%)")
     plt.ylabel("Issue type")
-
     st.pyplot(ax.figure)
-
     plt.close(ax.figure)
 
 
@@ -78,16 +80,13 @@ def days_chart():
 
     print(days.round(2))
 
-    ax = days.plot.bar(figsize=(9, 5), color=["#A7C7E7", "#BDBDBD"])
-
+    ax = days.plot.bar(figsize=(6, 5), color=["#A7C7E7", "#BDBDBD"])
     ax.bar_label(ax.containers[0], fmt="%.2f", padding=3)
-
+    
     plt.title("Average days to resolve by priority")
     plt.xlabel("Priority")
     plt.ylabel("Average resolution days")
-
     st.pyplot(ax.figure)
-
     plt.close(ax.figure)
 
 
@@ -96,15 +95,12 @@ def correlation_chart():
 
     number_columns = ["failed_logins", "response_days", "resolution_days", "rating"]
     corr = df[number_columns].corr()
-
     colours = sns.diverging_palette(230, 30, s=90, l=70, center="light", as_cmap=True)
-
+    
     ax = sns.heatmap(corr,annot=True,fmt=".2f",cmap=colours,vmin=-1,vmax=1)
-
+    
     plt.title("Correlation by user rating")
-
     st.pyplot(ax.figure)
-
     plt.close(ax.figure)
 
 

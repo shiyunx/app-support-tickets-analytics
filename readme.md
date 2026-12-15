@@ -12,3 +12,5 @@ The dataset consists of 20,000 support tickets from desktop and mobile apps, inv
 **Tools**: 
 
 - Python, Pandas, NumPy, Matplotlib, Streamlit
+
+[Click here to view dashboard](https://app_support_tickets_analytics.streamlit.app)
