@@ -40,7 +40,7 @@ def show(fig):
 # Chart 1: tickets by issue type
 def issue_chart():
 
-    ax = df["issue_type"].value_counts().sort_values().plot.barh(figsize=(12, 6),color="#A7C7E7")
+    ax = df["issue_type"].value_counts().sort_values().plot.barh(figsize=(13, 6),color="#A7C7E7")
     ax.bar_label(ax.containers[0], padding=3)
 
     plt.title("Tickets by issue type")
@@ -54,7 +54,7 @@ def platform_chart():
 
     platform_issue = pd.crosstab(df["issue_type"],df["platform"],normalize="columns") * 100
 
-    ax = platform_issue.plot.barh(figsize=(12, 6),color=["#A7C7E7", "#BDBDBD"])
+    ax = platform_issue.plot.barh(figsize=(13, 6),color=["#A7C7E7", "#BDBDBD"])
 
     for container in ax.containers:
         ax.bar_label(container, fmt="%.1f%%", padding=3)
@@ -77,7 +77,7 @@ def days_chart():
 
     print(days.round(2))
 
-    ax = days.plot.bar(figsize=(12, 6), color=["#A7C7E7", "#BDBDBD"])
+    ax = days.plot.bar(figsize=(13, 6), color=["#A7C7E7", "#BDBDBD"])
     ax.bar_label(ax.containers[0], fmt="%.2f", padding=3)
     
     plt.title("Average days to resolve by priority")
@@ -94,6 +94,7 @@ def correlation_chart():
     corr = df[number_columns].corr()
     colours = sns.diverging_palette(230, 30, s=90, l=70, center="light", as_cmap=True)
     
+    plt.figure(figsize=(6, 5))
     ax = sns.heatmap(corr,annot=True,fmt=".2f",cmap=colours,vmin=-1,vmax=1)
     
     plt.title("Correlation by user rating")
