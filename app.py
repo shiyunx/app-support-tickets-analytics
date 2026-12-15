@@ -76,7 +76,7 @@ def platform_chart(ax):
 def days_chart(ax):
     days = df.groupby("priority")["resolution_days"].mean()
     days = days.reindex(["Critical", "High", "Medium", "Low"])
-    ax.bar(days.index, days.values, color=[LIGHT_BLUE, LIGHT_GREY])
+    ax.bar(days.index, days.values, color=[light_blue, light_grey])
     ax.bar_label(ax.containers[0], fmt="%.2f", padding=3)
     ax.set_title("Average days to resolve by priority")
     ax.set_xlabel("Priority")
@@ -89,8 +89,7 @@ def correlation_chart(ax):
     numbers.columns = ["Failed logins", "Days to first reply", "Days to resolve", "Rating"]
     # Light colours: blue = negative, orange = positive
     colours = sns.diverging_palette(230, 30, s=90, l=70, center="light", as_cmap=True)
-    sns.heatmap(numbers.corr(), annot=True, fmt=".2f", cmap=colours, vmin=-1, vmax=1,
-                linewidths=2, linecolor="white", ax=ax)
+    sns.heatmap(numbers.corr(), annot=True, fmt=".2f", cmap=colours, vmin=-1, vmax=1,linewidths=2, linecolor="white", ax=ax)
     ax.set_title("Correlation by user rating")
 
 
