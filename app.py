@@ -94,7 +94,7 @@ def correlation_chart():
     corr = df[number_columns].corr()
     colours = sns.diverging_palette(230, 30, s=90, l=70, center="light", as_cmap=True)
     
-    ax = sns.heatmap(figsize=(12, 6),corr,annot=True,fmt=".2f",cmap=colours,vmin=-1,vmax=1)
+    ax = sns.heatmap(corr,annot=True,fmt=".2f",cmap=colours,vmin=-1,vmax=1)
     
     plt.title("Correlation by user rating")
     st.pyplot(ax.figure)
