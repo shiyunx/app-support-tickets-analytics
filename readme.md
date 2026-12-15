@@ -7,7 +7,7 @@ The dataset consists of 20,000 support tickets from desktop and mobile apps, inv
 
 2. Exploratory Data Analysis: To identify common app support issues and prioritise improvements in app performance, login, response time, and user satisfaction.
 
-3. Data Visualisation: Create an interactive streamlit dashboard to visualise insights and app improvement areas.
+3. Data Visualisation: Create an interactive streamlit dashboard to highlight insights and improvement areas.
 
 **Tools**: 
 
