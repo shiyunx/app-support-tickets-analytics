@@ -1,5 +1,5 @@
-import matplotlib.pyplot as plt
 import pandas as pd
+import matplotlib.pyplot as plt
 import seaborn as sns
 import streamlit as st
 
@@ -70,9 +70,9 @@ def platform_chart():
 # Chart 3: average days to resolve by priority
 def days_chart():
     priority_order = ["Critical", "High", "Medium", "Low"]
-    days = df.groupby("priority")["resolution_days"].mean().reindex(priority_order)
+    days = df.groupby("priority")["resolution_days"].mean()
     fig, ax = plt.subplots(figsize=chart_size)
-    days.plot.bar(ax=ax, color=["#A7C7E7", "#BDBDBD"], rot=0)
+    days.plot.bar(ax=ax, color=["#A7C7E7", "#BDBDBD"])
     ax.bar_label(ax.containers[0], fmt="%.2f", padding=3)
     ax.margins(y=0.15)
     ax.set_title("Average days to resolve by priority")
@@ -102,16 +102,10 @@ if app == "All":
         platform_chart()
         correlation_chart()
 else:
-    # One app: one chart
+    # One app: charts stacked
     left, right = st.columns([2, 1])
     with left:
-        tab1, tab2, tab3, tab4 = st.tabs(
-            ["Issue type", "Platform", "Days to resolve", "Correlation"])
-        with tab1:
-            issue_chart()
-        with tab2:
-            platform_chart()
-        with tab3:
-            days_chart()
-        with tab4:
-            correlation_chart()
+        issue_chart()
+        platform_chart()
+        days_chart()
+        correlation_chart()
