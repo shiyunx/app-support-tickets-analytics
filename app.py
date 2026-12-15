@@ -29,7 +29,7 @@ if app != "All":
 st.title("App Support Tickets Dashboard")
 col1, col2, col3 = st.columns(3)
 col1.metric("Tickets", f"{len(df):,}")
-col2.metric("Avg days to resolve", f"{df['resolution_days'].mean():.1f}")
+col2.metric("Avg days to resolve", f"{df['resolution_days'].mean():.0f}")
 col3.metric("Avg rating (1-5)", f"{df['rating'].mean():.2f}")
 
 chart_size = (13, 6)

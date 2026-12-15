@@ -15,4 +15,4 @@ The dataset consists of 20,000 support tickets from desktop and mobile apps, inv
 
 [Click here to view dashboard](https://app-support-tickets-analytics.streamlit.app)
 
-<img src="images/dashboard.png" width="655" height="555">
+<img src="images/dashboard.png" width="555" height="555">
