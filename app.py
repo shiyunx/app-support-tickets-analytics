@@ -1,75 +1,96 @@
 import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
 import streamlit as st
 
+light_blue = "#A7C7E7"
+light_grey = "#BDBDBD"
+
+platform_colours = {"Desktop": light_blue, "Mobile": light_grey}
+
 st.set_page_config(page_title="App Support Tickets", layout="wide")
+
 
 def load_data():
     date_columns = ["last_login", "created", "first_response", "resolved"]
     df = pd.read_csv("data/app_support_tickets_cleaned.csv", parse_dates=date_columns)
-    # days taken to resolve each ticket
+    # days taken for the first response and to resolve each ticket
+    df["response_days"] = (df["first_response"] - df["created"]).dt.days
     df["resolution_days"] = (df["resolved"] - df["created"]).dt.days
     return df
 
 
-def bar_chart(values, title, label):
-    st.subheader(title)
-    st.bar_chart(values.round(2).rename(label), horizontal=True, sort=False)
+def bar_chart(ax, values, title, number_format):
+    ax.barh(values.index, values.values, color=light_blue)
+    ax.bar_label(ax.containers[0], fmt=number_format, padding=3)
+    ax.set_title(title)
+    ax.margins(x=0.15)
+    ax.invert_yaxis()
 
 
 df = load_data()
 
-
 st.sidebar.title("Filters")
-platform = st.sidebar.selectbox("Platform", ["All", "Desktop", "Mobile"])
 app = st.sidebar.selectbox("App", ["All"] + sorted(df["app_name"].unique()))
+platform = st.sidebar.selectbox("Platform", ["All", "Desktop", "Mobile"])
 
-if platform != "All":
-    df = df[df["platform"] == platform]
 if app != "All":
     df = df[df["app_name"] == app]
+if platform != "All":
+    df = df[df["platform"] == platform]
 
 
 st.title("App Support Tickets Dashboard")
+st.subheader("All apps" if app == "All" else app)
+
+login = df[df["issue_type"] == "Login Issue"]
 
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Tickets", f"{len(df):,}")
-col2.metric("Resolved", f"{(df['ticket_status'] == 'Resolved').mean():.0%}")
-col3.metric("Avg days to resolve", f"{df['resolution_days'].mean():.1f}")
-col4.metric("Avg rating (1-5)", f"{df['rating'].mean():.2f}")
+col2.metric("Avg days to resolve", f"{df['resolution_days'].mean():.1f}")
+col3.metric("Avg rating (1-5)", f"{df['rating'].mean():.2f}")
+col4.metric("Login tickets: inactive accounts",
+            f"{(login['account_status'] == 'Inactive').mean():.0%}")
 
+# Four charts
+fig, axes = plt.subplots(2, 2, figsize=(14, 11))
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(
-    ["Support issues", "App performance", "Login", "Response time", "Satisfaction"])
+# Tickets by issue type
+issues = df["issue_type"].value_counts()
+bar_chart(axes[0, 0], issues, "Tickets by issue type", "%d")
+axes[0, 0].set_xlabel("Tickets")
 
-with tab1:
-    bar_chart(df["issue_type"].value_counts(), "Tickets by issue type", "Tickets")
+# Issue by platform (% of each platform's tickets)
+share = pd.crosstab(df["issue_type"], df["platform"], normalize="columns") * 100
+share = share.reindex(issues.index)
+share.plot.barh(ax=axes[0, 1], width=0.8,
+                color=[platform_colours[name] for name in share.columns])
+for bars in axes[0, 1].containers:
+    axes[0, 1].bar_label(bars, fmt="%.1f%%", padding=3, fontsize=8)
+axes[0, 1].set_title("Issues by platform (%)")
+axes[0, 1].set_xlabel("Platform tickets (%)")
+axes[0, 1].set_ylabel("")
+axes[0, 1].legend(title="", loc="lower right")
+axes[0, 1].margins(x=0.15)
+axes[0, 1].invert_yaxis()
 
-with tab2:
-    crash = df["issue_type"] == "App Crash"
-    version = df["platform"] + " " + df["app_version"]
-    bar_chart(crash.groupby(version).mean() * 100,
-              "Tickets that are app crashes, by version (%)", "Crashes (%)")
+# Average days to resolve by priority
+days = df.groupby("priority")["resolution_days"].mean()
+days = days.reindex(["Critical", "High", "Medium", "Low"])
+axes[1, 0].bar(days.index, days.values, color=[LIGHT_BLUE, LIGHT_GREY])
+axes[1, 0].bar_label(axes[1, 0].containers[0], fmt="%.2f", padding=3)
+axes[1, 0].set_title("Average days to resolve by priority")
+axes[1, 0].set_xlabel("Priority")
+axes[1, 0].set_ylabel("Average resolution days")
+axes[1, 0].margins(y=0.15)
 
-with tab3:
-    login = df[df["issue_type"] == "Login Issue"]
-    st.metric("Login tickets", f"{len(login):,}")
-    bar_chart(login["account_status"].value_counts(),
-              "Login tickets by account status", "Tickets")
+# Correlation
+numbers = df[["failed_logins", "response_days", "resolution_days", "rating"]]
+numbers.columns = ["Failed logins", "Days to first reply", "Days to resolve", "Rating"]
 
-with tab4:
-    answered = df.dropna(subset=["first_response"])
-    same_day = answered["first_response"] == answered["created"]
-    bar_chart(same_day.groupby(answered["channel"]).mean() * 100,
-              "First response on the same day, by channel (%)", "Same day (%)")
-    days = df.groupby("priority")["resolution_days"].mean()
-    bar_chart(days.reindex(["Critical", "High", "Medium", "Low"]),
-              "Average days to resolve, by priority", "Days")
-
-with tab5:
-    waiting = pd.cut(df["resolution_days"], bins=[-1, 0, 1, 2, 4, 1000],
-                     labels=["Same day", "1 day", "2 days", "3-4 days", "5+ days"])
-    rating = df.groupby(waiting, observed=True)["rating"].mean()
-    rating.index = rating.index.astype(str)
-    bar_chart(rating, "Average rating by days to resolve", "Rating")
-    bar_chart(df.groupby("issue_type")["rating"].mean().sort_values(),
-              "Average rating by issue type (lowest first)", "Rating")
+# Light colours: blue = negative, orange = positive
+colours = sns.diverging_palette(230, 30, s=90, l=70, center="light", as_cmap=True)
+sns.heatmap(numbers.corr(), annot=True, fmt=".2f", cmap=colours, vmin=-1, vmax=1)
+axes[1, 1].set_title("Correlation by user rating")
+st.pyplot(fig)
+plt.close(fig)
