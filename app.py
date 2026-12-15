@@ -91,10 +91,13 @@ def correlation_chart():
     ax.set_title("Correlation by user rating")
     show(fig)
 
+# Dashboard layout
 left, right = st.columns(2)
+
 with left:
     issue_chart()
     days_chart()
+
 with right:
     platform_chart()
     correlation_chart()
