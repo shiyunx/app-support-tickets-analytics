@@ -42,7 +42,7 @@ def show(fig):
 
 # Chart 1: tickets by issue type
 def issue_chart():
-    fig, ax = plt.subplots(figsize=CHART_SIZE)
+    fig, ax = plt.subplots(figsize=chart_size)
     df["issue_type"].value_counts().sort_values().plot.barh(ax=ax, color="#A7C7E7")
     ax.bar_label(ax.containers[0], padding=3)
     ax.margins(x=0.15)
