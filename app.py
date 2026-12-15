@@ -91,21 +91,10 @@ def correlation_chart():
     ax.set_title("Correlation by user rating")
     show(fig)
 
-
-if app == "All":
-    # All apps: four charts
-    left, right = st.columns(2)
-    with left:
-        issue_chart()
-        days_chart()
-    with right:
-        platform_chart()
-        correlation_chart()
-else:
-    # One app: charts stacked
-    left, right = st.columns([2, 1])
-    with left:
-        issue_chart()
-        platform_chart()
-        days_chart()
-        correlation_chart()
+left, right = st.columns(2)
+with left:
+    issue_chart()
+    days_chart()
+with right:
+    platform_chart()
+    correlation_chart()
