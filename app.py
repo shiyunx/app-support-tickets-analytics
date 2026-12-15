@@ -104,6 +104,7 @@ if app == "All":
     fig.tight_layout()
     st.pyplot(fig)
     plt.close(fig)
+    st.caption(correlation_note)
 else:
     # App view: one chart
     charts = {"Issue type": issue_chart, "Platform": platform_chart,
@@ -117,3 +118,4 @@ else:
             left.pyplot(fig)
             plt.close(fig)
             if draw_chart == correlation_chart:
+                st.caption(Ccorrelation_note)
