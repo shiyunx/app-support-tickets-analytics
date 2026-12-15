@@ -12,7 +12,7 @@ st.set_page_config(page_title="App Support Tickets", layout="wide")
 
 def load_data():
     date_columns = ["last_login", "created", "first_response", "resolved"]
-    df = pd.read_csv("adata/pp_support_tickets_cleaned.csv", parse_dates=date_columns)
+    df = pd.read_csv("data/pp_support_tickets_cleaned.csv", parse_dates=date_columns)
     # days taken for the first response and to resolve each ticket
     df["response_days"] = (df["first_response"] - df["created"]).dt.days
     df["resolution_days"] = (df["resolved"] - df["created"]).dt.days
