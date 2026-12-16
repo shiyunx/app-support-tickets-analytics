@@ -65,13 +65,13 @@ with right:
     pct_long = pct.reset_index().melt(id_vars="issue_type", var_name="platform", value_name="pct")
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    sns.barplot(data=pct_long, y="issue_type", x="pct", hue="platform", order=pct.index,
-                palette={"Desktop": "#A7C7E7", "Mobile": "#BDBDBD"}, ax=ax)
+    sns.barplot(data=pct_long, y="issue_type", x="pct", hue="platform", order=pct.index, palette={"Desktop": "#A7C7E7", "Mobile": "#BDBDBD"}, ax=ax)
     for container in ax.containers:
         ax.bar_label(container, fmt="%.1f%%", padding=3)
     ax.set_title("Issues by platform (%)")
     ax.set_xlabel("Platform tickets (%)")
     ax.set_ylabel("Issue type")
+    ax.set_xlim(0, ax.get_xlim()[1] * 1.1)
     st.pyplot(fig)
     plt.close(fig)
 
