@@ -26,13 +26,11 @@ platform = st.sidebar.selectbox("Platform", ["All", "Desktop", "Mobile"], key="p
 app = st.sidebar.selectbox("App", ["All"] + sorted(df["app_name"].unique()), key="app")
 st.sidebar.button("Reset filters", on_click=reset_filters)
 
-
 data = df.copy()
 if platform != "All":
     data = data[data["platform"] == platform]
 if app != "All":
     data = data[data["app_name"] == app]
-
 
 c1, c2, c3 = st.columns(3)
 c1.metric("Tickets", f"{len(data):,}")
@@ -45,13 +43,12 @@ left, right = st.columns(2)
 with left:
     issue_order = data["issue_type"].value_counts().index
 
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(7, 4.5))
     sns.countplot(data=data, y="issue_type", order=issue_order, color="#A7C7E7", ax=ax)
     ax.bar_label(ax.containers[0], fmt="{:,.0f}", padding=3)
     ax.set_title("Tickets by issue type")
     ax.set_xlabel("Number of tickets")
     ax.set_ylabel("Issue type")
-    ax.set_xlim(0, ax.get_xlim()[1] * 1.1)   # space for the labels
     st.pyplot(fig)
     plt.close(fig)
 
@@ -60,7 +57,7 @@ with right:
     pct = pd.crosstab(data["issue_type"], data["platform"], normalize="columns") * 100
     pct_long = pct.reset_index().melt(id_vars="issue_type", var_name="platform", value_name="pct")
 
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(7, 4.5))
     sns.barplot(data=pct_long, y="issue_type", x="pct", hue="platform", order=pct.index,
                 palette={"Desktop": "#A7C7E7", "Mobile": "#BDBDBD"}, ax=ax)
     for container in ax.containers:
@@ -68,7 +65,6 @@ with right:
     ax.set_title("Issues by platform (%)")
     ax.set_xlabel("Platform tickets (%)")
     ax.set_ylabel("Issue type")
-    ax.set_xlim(0, ax.get_xlim()[1] * 1.15)   # space for the labels
     ax.legend(loc="lower right")
     st.pyplot(fig)
     plt.close(fig)
@@ -78,13 +74,12 @@ with left:
     priority_order = ["Critical", "High", "Medium", "Low"]
     average_days = data.groupby("priority")["resolution_days"].mean().reindex(priority_order)
 
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(7, 4.5))
     sns.barplot(x=average_days.index, y=average_days.values, color="#A7C7E7", ax=ax)
     ax.bar_label(ax.containers[0], fmt="%.1f", padding=3)
     ax.set_title("Average days to resolve by priority")
     ax.set_xlabel("Priority")
     ax.set_ylabel("Average resolution days")
-    ax.set_ylim(0, ax.get_ylim()[1] * 1.1)   # space for the labels
     st.pyplot(fig)
     plt.close(fig)
 
