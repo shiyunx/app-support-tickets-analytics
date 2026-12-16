@@ -32,15 +32,10 @@ if platform != "All":
 if app != "All":
     data = data[data["app_name"] == app]
 
-# Numbers for the summary tiles (same as the charts below)
-issue_counts = data["issue_type"].value_counts()
-days_by_priority = data.groupby("priority")["resolution_days"].mean()
-same_day_rating = data.loc[data["resolution_days"] == 0, "rating"].mean()
-
 c1, c2, c3 = st.columns(3)
 c1.metric("Tickets", f"{len(data):,}")
-c2.metric("Avg days to resolve", f"{data['resolution_days'].mean():.1f}")
-c3.metric("Avg rating", f"{same_day_rating:.2f}")
+c2.metric("Avg days to resolve", f"{data.groupby("priority")["resolution_days"].mean():.1f}")
+c3.metric("Avg rating", f"{data["resolution_days"] == 0, "rating"].mean():.2f}")
 
 left, right = st.columns(2)
 
@@ -71,8 +66,7 @@ with right:
     ax.set_title("Issues by platform (%)")
     ax.set_xlabel("Platform tickets (%)")
     ax.set_ylabel("Issue type")
-    ax.set_xlim(0, ax.get_xlim()[1] * 1.15)   # space for the labels
-    ax.legend(loc="lower right")
+    ax.set_xlim(0, ax.get_xlim()[1] * 1.1)
     st.pyplot(fig)
     plt.close(fig)
 
