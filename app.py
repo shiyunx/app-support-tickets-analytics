@@ -55,7 +55,7 @@ with left:
     ax.set_title("Tickets by issue type")
     ax.set_xlabel("Number of tickets")
     ax.set_ylabel("Issue type")
-    ax.set_xlim(0, ax.get_xlim()[1] * 1.1)   # space for the labels
+    ax.set_xlim(0, ax.get_xlim()[1] * 1.1)
     st.pyplot(fig)
     plt.close(fig)
 
@@ -72,7 +72,6 @@ with right:
     ax.set_title("Issues by platform (%)")
     ax.set_xlabel("Platform tickets (%)")
     ax.set_ylabel("Issue type")
-    ax.set_xlim(0, ax.get_xlim()[1] * 1.1)
     st.pyplot(fig)
     plt.close(fig)
 
