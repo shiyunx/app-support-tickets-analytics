@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import streamlit as st
 
+st.set_page_config(page_title="App Support Tickets", layout="wide")
 st.title("App Support Tickets Dashboard")
 
 def load_data():
@@ -35,8 +36,8 @@ if app != "All":
 
 c1, c2, c3 = st.columns(3)
 c1.metric("Tickets", f"{len(data):,}")
-c2.metric("Avg rating", f"{data['rating'].mean():.2f} / 5")
-c3.metric("Avg days to resolve", f"{data['resolution_days'].mean():.2f}")
+c2.metric("Avg rating", f"{data['rating'].mean():.2f}")
+c3.metric("Avg days to resolve", f"{data['resolution_days'].mean():.1f}")
 
 left, right = st.columns(2)
 
@@ -44,12 +45,13 @@ left, right = st.columns(2)
 with left:
     issue_order = data["issue_type"].value_counts().index
 
-    fig, ax = plt.subplots(figsize=(13, 7))
+    fig, ax = plt.subplots(figsize=(8, 5))
     sns.countplot(data=data, y="issue_type", order=issue_order, color="#A7C7E7", ax=ax)
     ax.bar_label(ax.containers[0], fmt="{:,.0f}", padding=3)
     ax.set_title("Tickets by issue type")
     ax.set_xlabel("Number of tickets")
     ax.set_ylabel("Issue type")
+    ax.set_xlim(0, ax.get_xlim()[1] * 1.1)   # space for the labels
     st.pyplot(fig)
     plt.close(fig)
 
@@ -58,7 +60,7 @@ with right:
     pct = pd.crosstab(data["issue_type"], data["platform"], normalize="columns") * 100
     pct_long = pct.reset_index().melt(id_vars="issue_type", var_name="platform", value_name="pct")
 
-    fig, ax = plt.subplots(figsize=(13, 7))
+    fig, ax = plt.subplots(figsize=(8, 5))
     sns.barplot(data=pct_long, y="issue_type", x="pct", hue="platform", order=pct.index,
                 palette={"Desktop": "#A7C7E7", "Mobile": "#BDBDBD"}, ax=ax)
     for container in ax.containers:
@@ -66,6 +68,8 @@ with right:
     ax.set_title("Issues by platform (%)")
     ax.set_xlabel("Platform tickets (%)")
     ax.set_ylabel("Issue type")
+    ax.set_xlim(0, ax.get_xlim()[1] * 1.15)   # space for the labels
+    ax.legend(loc="lower right")
     st.pyplot(fig)
     plt.close(fig)
 
@@ -74,12 +78,13 @@ with left:
     priority_order = ["Critical", "High", "Medium", "Low"]
     average_days = data.groupby("priority")["resolution_days"].mean().reindex(priority_order)
 
-    fig, ax = plt.subplots(figsize=(13, 7))
+    fig, ax = plt.subplots(figsize=(8, 5))
     sns.barplot(x=average_days.index, y=average_days.values, color="#A7C7E7", ax=ax)
     ax.bar_label(ax.containers[0], fmt="%.1f", padding=3)
     ax.set_title("Average days to resolve by priority")
     ax.set_xlabel("Priority")
     ax.set_ylabel("Average resolution days")
+    ax.set_ylim(0, ax.get_ylim()[1] * 1.1)   # space for the labels
     st.pyplot(fig)
     plt.close(fig)
 
@@ -90,7 +95,7 @@ with right:
     data["resolve_category"] = pd.cut(data["resolution_days"], bins=bins, labels=labels)
     rating_category = data.groupby("resolve_category", observed=True)["rating"].mean()
 
-    fig, ax = plt.subplots(figsize=(13, 7))
+    fig, ax = plt.subplots(figsize=(8, 5))
     sns.barplot(x=rating_category.index.astype(str), y=rating_category.values, color="#A7C7E7", ax=ax)
     ax.bar_label(ax.containers[0], fmt="%.2f", padding=3)
     ax.set_title("Average rating by days to resolve")
