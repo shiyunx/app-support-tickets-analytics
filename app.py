@@ -34,8 +34,8 @@ if app != "All":
 
 c1, c2, c3 = st.columns(3)
 c1.metric("Tickets", f"{len(data):,}")
-c2.metric("Avg days to resolve", f"{data.groupby("priority")["resolution_days"].mean():.1f}")
-c3.metric("Avg rating", f"{data["resolution_days"] == 0, "rating"].mean():.2f}")
+c2.metric("Avg days to resolve", f"{data['resolution_days'].mean():.1f}")
+c3.metric("Avg rating", f"{data['rating'].mean():.2f}")
 
 left, right = st.columns(2)
 
