@@ -45,11 +45,10 @@ with left:
 
     fig, ax = plt.subplots(figsize=(8, 5))
     sns.countplot(data=data, y="issue_type", order=issue_order, color="#A7C7E7", ax=ax)
-    ax.bar_label(ax.containers[0], fmt="{:,.0f}", padding=3)
+    ax.bar_label(ax.containers[0], fmt="{:,.0f}")
     ax.set_title("Tickets by issue type")
     ax.set_xlabel("Number of tickets")
     ax.set_ylabel("Issue type")
-    ax.set_xlim(0, ax.get_xlim()[1] * 1.1)   # space for the labels
     st.pyplot(fig)
     plt.close(fig)
 
@@ -59,14 +58,14 @@ with right:
     pct_long = pct.reset_index().melt(id_vars="issue_type", var_name="platform", value_name="pct")
 
     fig, ax = plt.subplots(figsize=(8, 5))
-    sns.barplot(data=pct_long, y="issue_type", x="pct", hue="platform", order=pct.index,
-                palette={"Desktop": "#A7C7E7", "Mobile": "#BDBDBD"}, ax=ax)
+    sns.barplot(data=pct_long, y="issue_type", x="pct", hue="platform", order=pct.index, palette={"Desktop": "#A7C7E7", "Mobile": "#BDBDBD"}, ax=ax)
+    
     for container in ax.containers:
-        ax.bar_label(container, fmt="%.1f%%", padding=3)
+        ax.bar_label(container, fmt="%.1f%%")
+
     ax.set_title("Issues by platform (%)")
     ax.set_xlabel("Platform tickets (%)")
     ax.set_ylabel("Issue type")
-    ax.set_xlim(0, ax.get_xlim()[1] * 1.15)   # space for the labels
     ax.legend(loc="lower right")
     st.pyplot(fig)
     plt.close(fig)
