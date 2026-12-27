@@ -44,11 +44,15 @@ if data.empty:
     st.stop()
 
 # Summary numbers
+issue_counts = data["issue_type"].value_counts()
+days_by_priority = data.groupby("priority")["resolution_days"].mean()
+same_day_rating = data.loc[data["resolution_days"] == 0, "rating"].mean()
+
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Tickets", f"{len(data):,}")
-c2.metric("Issue types", data["issue_type"].nunique())
-c3.metric("Average days to resolve", f"{data['resolution_days'].mean():.0f}")
-c4.metric("Average rating", f"{data['rating'].mean():.2f}")
+c2.metric("Top issue", issue_counts.index[0], f"{issue_counts.iloc[0]:,}")
+c3.metric("Slowest priority (days)", days_by_priority.idxmax(), f"{days_by_priority.max():.1f}")
+c4.metric("Same-day avg rating", f"{same_day_rating:.2f}")
 
 left, right = st.columns(2)
 
