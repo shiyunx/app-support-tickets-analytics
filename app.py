@@ -45,16 +45,39 @@ if data.empty:
 
 # Summary numbers
 top = data["issue_type"].value_counts()
+days_by_priority = data.groupby("priority")["resolution_days"].mean()
+same_day_rating = data.loc[data["resolution_days"] == 0, "rating"].mean()
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Tickets", f"{len(data):,}")
-c2.metric(f"{top.index[0]} tickets (top issue)", f"{top.iloc[0]:,}")
-c3.metric("Average days to resolve", f"{data['resolution_days'].mean():.1f}")
-c4.metric("Average rating (out of 5)", f"{data['rating'].mean():.2f}")
+c2.metric("Issues", f"{top.iloc[0]:,}")
+c3.metric("Priority average days", f"{days_by_priority.max():.1f}")
+c4.metric("Rating average days", f"{same_day_rating:.2f}")
+
+st.caption(
+    f"Most common issue: {top.index[0]} ({top.iloc[0]:,} tickets). "
+    f"Slowest priority: {days_by_priority.idxmax()}. "
+    "Rating: same-day tickets, out of 5."
+)
+
+# Chart 1: Monthly Tickets
+monthly = data.set_index("created").resample("MS").size()
+
+plt.figure(figsize=(16, 4))
+plt.plot(monthly.index, monthly.values, marker="o", color="#2F6690")
+for month, count in monthly.items():
+    plt.annotate(f"{count:,}", (month, count), textcoords="offset points", xytext=(0, 8), ha="center")
+plt.xticks(monthly.index, monthly.index.strftime("%b %Y"))
+plt.title("Monthly Tickets")
+plt.xlabel("Month")
+plt.ylabel("Number of tickets")
+plt.ylim(0, monthly.max() * 1.2)
+st.pyplot(plt.gcf())
+plt.close()
 
 left, right = st.columns(2)
 
-# Chart 1: Tickets by issue type
+# Chart 2: Tickets by issue type
 with left:
     issue_order = data["issue_type"].value_counts().index
 
@@ -64,11 +87,11 @@ with left:
     plt.title("Tickets by issue type")
     plt.xlabel("Number of tickets")
     plt.ylabel("Issue type")
-    plt.xlim(0, plt.xlim()[1] * 1.1)  # extra room for the labels
+    plt.xlim(0, plt.xlim()[1] * 1.1)
     st.pyplot(plt.gcf())
     plt.close()
 
-# Chart 2: Issues by platform (%)
+# Chart 3: Issues by platform (%)
 with right:
     pct = pd.crosstab(data["issue_type"], data["platform"], normalize="columns") * 100
     pct_long = pct.reset_index().melt(id_vars="issue_type", var_name="platform", value_name="pct")
@@ -79,7 +102,7 @@ with right:
         y="issue_type",
         x="pct",
         hue="platform",
-        order=pct.index,
+        order=issue_order,
         palette={"Desktop": "#A7C7E7", "Mobile": "#BDBDBD"},
     )
     for container in plt.gca().containers:
@@ -91,7 +114,9 @@ with right:
     st.pyplot(plt.gcf())
     plt.close()
 
-# Chart 3: Average days to resolve by priority
+left, right = st.columns(2)
+
+# Chart 4: Average days to resolve by priority
 with left:
     priority_order = ["Critical", "High", "Medium", "Low"]
     average_days = data.groupby("priority")["resolution_days"].mean().reindex(priority_order)
@@ -105,7 +130,7 @@ with left:
     st.pyplot(plt.gcf())
     plt.close()
 
-# Chart 4: Average rating by days to resolve
+# Chart 5: Average rating by days to resolve
 with right:
     bins = [-1, 0, 1, 2, 4, 1000]
     labels = ["Same day", "1 day", "2 days", "3-4 days", "5+ days"]
