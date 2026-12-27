@@ -44,15 +44,13 @@ if data.empty:
     st.stop()
 
 # Summary numbers
-issue_counts = data["issue_type"].value_counts()
-days_by_priority = data.groupby("priority")["resolution_days"].mean()
-same_day_rating = data.loc[data["resolution_days"] == 0, "rating"].mean()
+top = data["issue_type"].value_counts()
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Tickets", f"{len(data):,}")
-c2.metric("Top issue", issue_counts.index[0], f"{issue_counts.iloc[0]:,}")
-c3.metric("Slowest priority (days)", days_by_priority.idxmax(), f"{days_by_priority.max():.1f}")
-c4.metric("Same-day avg rating", f"{same_day_rating:.2f}")
+c2.metric(f"{top.index[0]} tickets (top issue)", f"{top.iloc[0]:,}")
+c3.metric("Average days to resolve", f"{data['resolution_days'].mean():.1f}")
+c4.metric("Average rating (out of 5)", f"{data['rating'].mean():.2f}")
 
 left, right = st.columns(2)
 
@@ -110,7 +108,7 @@ with left:
 # Chart 4: Average rating by days to resolve
 with right:
     bins = [-1, 0, 1, 2, 4, 1000]
-    labels = ["Same day", "1 day", "2 days", "3-4 days", "Over 5 days"]
+    labels = ["Same day", "1 day", "2 days", "3-4 days", "5+ days"]
     data["resolve_category"] = pd.cut(data["resolution_days"], bins=bins, labels=labels)
     rating_category = data.groupby("resolve_category", observed=True)["rating"].mean()
 
