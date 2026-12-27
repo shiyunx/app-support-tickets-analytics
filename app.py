@@ -50,8 +50,8 @@ same_day_rating = data.loc[data["resolution_days"] == 0, "rating"].mean()
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Tickets", f"{len(data):,}")
-c2.metric("Top issue", issue_counts.index[0], f"{issue_counts.iloc[0]:,}")
-c3.metric("Slowest priority (days)", days_by_priority.idxmax(), f"{days_by_priority.max():.1f}")
+c2.metric(f"Top issue: {issue_counts.index[0]} (tickets)", f"{issue_counts.iloc[0]:,}")
+c3.metric(f"Slowest priority: {days_by_priority.idxmax()} (avg days)", f"{days_by_priority.max():.1f}")
 c4.metric("Same-day avg rating", f"{same_day_rating:.2f}")
 
 left, right = st.columns(2)
